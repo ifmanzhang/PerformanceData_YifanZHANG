@@ -6,7 +6,7 @@
 
 [**观看最终作品 →**](https://yifanzhang.dev/soap) · 张一蕃等人创作 · 2026
 
-![过载阶段的泡泡](artifacts/thin-film-bubble-overload-live.png)
+![过载阶段的泡泡](docs/images/overload-stage.jpg)
 
 > 本仓库是前两版的实时原型和研发记录。最终影片改用离线物理模拟，成片与制作方法见作品页。
 
@@ -31,7 +31,7 @@ npm start
 - **语音**：Qwen3.5 写提示语，Qwen3-TTS 合成。默认播放预生成的 99 条，也可以切换为本地实时生成。
 - **结构**：约五分钟，分为安静进入、引导放松、评估、过载、结束五个阶段。
 
-![薄膜干涉色的实时渲染](artifacts/soap-film-runs/run-33.png)
+![薄膜干涉色的实时渲染](docs/images/thin-film-render.jpg)
 
 ## 目录
 
