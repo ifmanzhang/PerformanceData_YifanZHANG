@@ -1,83 +1,64 @@
-# Guided Baseline / 睡眠基线
+# 正念肥皂泡 · 实时原型
 
-本仓库是“睡眠基线”本地 MVP：用 replay 生理 proxy 驱动视觉、音乐、语音和日志导出，用于 final report、portfolio 和演出调试。
+一个会“评估你是否平静”的助手：**呼吸和心跳数据驱动屏幕上的肥皂泡、配乐和语音，它越评估，平静越像压力。**
+
+*Real-time prototype of "Mindfulness Soap Bubble": replayed physiological data drives a WebGL soap film, layered audio and an AI voice assistant in the browser.*
+
+[**观看最终作品 →**](https://yifanzhang.dev/soap) · 张一蕃等人创作 · 2026
+
+![过载阶段的泡泡](artifacts/thin-film-bubble-overload-live.png)
+
+> 本仓库是前两版的实时原型和研发记录。最终影片改用离线物理模拟，成片与制作方法见作品页。
 
 ## 快速运行
 
-```bash
-cd /Users/if_man/Documents/GitHub/PerformanceData_YifanZHANG
-./mvp/start-local.sh
-```
-
-打开：
-
-```text
-http://127.0.0.1:4173
-```
-
-只启动 Node 服务：
+需要 Node.js，不需要安装依赖，也不需要下载模型。
 
 ```bash
+git clone --depth 1 https://github.com/ifmanzhang/PerformanceData_YifanZHANG.git
+cd PerformanceData_YifanZHANG
 npm start
-# 或者不依赖 npm：
-node mvp/server/index.js
 ```
 
-## 常用命令
+打开 <http://127.0.0.1:4173>，点击“开始演出”。
 
-生成合成 replay：
+## 它怎样工作
 
-```bash
-python3 scripts/data/preprocess_replay.py --synthetic --output mvp/data/replay/demo_replay.json
+```mermaid
+flowchart LR
+  A[生理数据回放] --> B[时间线与压力值]
+  B --> C[肥皂膜画面]
+  B --> D[分层配乐]
+  B --> E[语音提示]
 ```
 
-校验 replay：
+- **画面**：在 GPU 上模拟膜厚、流速和表面活性剂，再由膜厚计算薄膜干涉色。
+- **声音**：四条配乐音轨随压力值混合。
+- **语音**：Qwen3.5 写提示语，Qwen3-TTS 合成。默认播放预生成的 99 条，也可以切换为本地实时生成。
+- **结构**：约五分钟，分为安静进入、引导放松、评估、过载、结束五个阶段。
 
-```bash
-npm run validate:replay
-```
+![薄膜干涉色的实时渲染](artifacts/soap-film-runs/run-33.png)
 
-预生成语音：
+## 目录
 
-```bash
-mvp/.venv-qwen-tts/bin/python scripts/voice/pregenerate_voice_assets.py --count-per-stage 12
-```
+| 路径 | 内容 |
+|---|---|
+| `mvp/` | 可运行的应用：前端、服务端、音频和预生成语音 |
+| `scripts/` | 数据预处理、语音预生成、模型安装 |
+| `data/` | 开源测试数据及说明 |
+| `docs/` | 项目方案、研发日志、证据索引 |
+| `artifacts/` | 迭代截图和测试报告 |
 
-安装或更新本地模型：
+本地实时生成语音的配置见 [`mvp/README.md`](mvp/README.md)。
 
-```bash
-QWEN_MODEL=qwen3.5:27b ./scripts/setup/setup_qwen_models.sh
-```
+| 分支 | 内容 |
+|---|---|
+| `main` | 实时原型 |
+| `codex/huang-clean-paper-reproduction` | Huang 等人（2020）肥皂膜论文的复现 |
+| `archive/process-evidence-20260623` | 整理后的研发证据 |
 
-基础 smoke test：
+## 数据与素材
 
-```bash
-./scripts/smoke.sh
-```
-
-## 目录说明
-
-- `mvp/`: 可运行应用。浏览器入口在 `mvp/public/`，前端模块在 `mvp/src/`，服务端模块在 `mvp/server/`。
-- `scripts/`: 数据预处理、语音预生成、模型设置脚本。
-- `data/`: 原始数据与处理后数据说明。
-- `docs/`: 项目计划、实现指南、过程日志和报告证据索引。
-- `artifacts/test-runs/`: 测试报告、截图和演示证据。
-- `mvp/shared/`: 阶段配置与 replay schema 说明。
-- `requirements-tts.txt`: Qwen3-TTS 本地语音依赖说明。
-
-## 本地运行产物
-
-这些目录是可再生成的运行产物，默认不进入版本管理：
-
-- `.model-cache/`
-- `.ollama-models/`
-- `runtime/`
-- `mvp/.model-cache/`
-- `mvp/.ollama-models/`
-- `mvp/.venv-qwen-tts/`
-- `mvp/tts/generated/`
-- `mvp/tts/output/`
-- `mvp/tts/previews/`
-- `mvp/tts/models/`
-
-过程记录见 `docs/process-log.md`，最终报告证据索引见 `docs/evidence-index.md`。
+- 回放数据为合成数据，另附一段 PhysioNet BIDMC 开源数据用于测试，均不是出演者本人的数据。
+- 生理数据只用于艺术控制，不作医学判断。
+- 配乐音轨为 CC0 素材，出处见 [`SOURCES.md`](mvp/audio/stems/SOURCES.md)；三维渲染使用 Three.js（MIT）。
